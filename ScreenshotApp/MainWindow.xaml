@@ -1,0 +1,207 @@
+<Window x:Class="ScreenshotApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ScreenshotApp"
+        Title="ScreenshotApp"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        Width="900"
+        Height="600"
+        Background="#1E1E1E"
+        Foreground="White"
+        Icon="Assets/app.ico">
+
+    <!-- 🎨 Ресурсы -->
+    <Window.Resources>
+        <!-- Команды для хоткеев -->
+        <RoutedUICommand x:Key="CmdCaptureFull"    Text="Снимок всего экрана"/>
+        <RoutedUICommand x:Key="CmdCaptureWindow"  Text="Снимок активного окна"/>
+        <RoutedUICommand x:Key="CmdCaptureRegion"  Text="Выделение области"/>
+        <RoutedUICommand x:Key="CmdEdit"           Text="Редактировать"/>
+        <RoutedUICommand x:Key="CmdSave"           Text="Сохранить"/>
+        <RoutedUICommand x:Key="CmdHistory"        Text="История"/>
+        <RoutedUICommand x:Key="CmdSettings"       Text="Настройки"/>
+
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#2D2D30"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#3A3A3D"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#3A3A3D"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#007ACC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- 🔗 Привязка команд к методам кода -->
+    <Window.CommandBindings>
+        <!-- Снимки -->
+        <CommandBinding Command="{StaticResource CmdCaptureFull}"   Executed="OnCaptureFullScreen"/>
+        <CommandBinding Command="{StaticResource CmdCaptureWindow}" Executed="OnCaptureActiveWindow"/>
+        <CommandBinding Command="{StaticResource CmdCaptureRegion}" Executed="OnCaptureRegion"/>
+
+        <!-- Редактор -->
+        <CommandBinding Command="{StaticResource CmdEdit}" Executed="OnEdit"/>
+
+        <!-- Сохранить / Копировать — стандартные команды -->
+        <CommandBinding Command="ApplicationCommands.Save" Executed="OnSave"/>
+        <CommandBinding Command="ApplicationCommands.Copy" Executed="OnCopy"/>
+
+        <!-- История / Настройки -->
+        <CommandBinding Command="{StaticResource CmdHistory}"  Executed="OnHistory"/>
+        <CommandBinding Command="{StaticResource CmdSettings}" Executed="OnSettings"/>
+    </Window.CommandBindings>
+
+    <!-- ⌨️ Горячие клавиши по всему приложению -->
+    <Window.InputBindings>
+        <!-- PrintScreen = Snapshot в WPF -->
+        <KeyBinding Command="{StaticResource CmdCaptureFull}"   Gesture="Ctrl+Shift+Snapshot"/>
+        <KeyBinding Command="{StaticResource CmdCaptureWindow}" Gesture="Ctrl+Alt+Snapshot"/>
+        <KeyBinding Command="{StaticResource CmdCaptureRegion}" Gesture="Shift+Snapshot"/>
+
+        <KeyBinding Command="{StaticResource CmdEdit}" Gesture="Ctrl+E"/>
+        <KeyBinding Command="ApplicationCommands.Save" Gesture="Ctrl+S"/>
+        <KeyBinding Command="ApplicationCommands.Copy" Gesture="Ctrl+C"/>
+        <KeyBinding Command="{StaticResource CmdHistory}"  Gesture="Ctrl+H"/>
+        <!-- Запятая: OemComma -->
+        <KeyBinding Command="{StaticResource CmdSettings}" Gesture="Ctrl+OemComma"/>
+    </Window.InputBindings>
+
+    <DockPanel>
+
+        <!-- 🔹 Верхняя панель управления -->
+        <StackPanel Orientation="Horizontal"
+                    DockPanel.Dock="Top"
+                    Background="#252526"
+                    Height="55"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+
+            <!-- Захват всего экрана -->
+            <Button Content="🖥️" Click="btnFullScreen_Click">
+                <Button.ToolTip>
+                    <Border Background="#2D2D30" CornerRadius="4" Padding="6" BorderBrush="#555" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Снимок всего экрана" Foreground="White" FontWeight="Bold"/>
+                            <TextBlock Text="Ctrl + Alt + 1" Foreground="#AAA" FontSize="11"/>
+                        </StackPanel>
+                    </Border>
+                </Button.ToolTip>
+            </Button>
+
+            <!-- Захват активного окна -->
+            <Button Content="🪟" Click="btnWindow_Click">
+                <Button.ToolTip>
+                    <Border Background="#2D2D30" CornerRadius="4" Padding="6" BorderBrush="#555" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Снимок активного окна" Foreground="White" FontWeight="Bold"/>
+                            <TextBlock Text="Ctrl + Alt + 2" Foreground="#AAA" FontSize="11"/>
+                        </StackPanel>
+                    </Border>
+                </Button.ToolTip>
+            </Button>
+
+            <!-- Захват области -->
+            <Button Content="🔲" Click="btnArea_Click">
+                <Button.ToolTip>
+                    <Border Background="#2D2D30" CornerRadius="4" Padding="6" BorderBrush="#555" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Выделение области" Foreground="White" FontWeight="Bold"/>
+                            <TextBlock Text="Ctrl + Alt + 1" Foreground="#AAA" FontSize="11"/>
+                        </StackPanel>
+                    </Border>
+                </Button.ToolTip>
+            </Button>
+
+            <!-- Редактирование -->
+            <Button Content="✏️" Click="btnEdit_Click">
+                <Button.ToolTip>
+                    <Border Background="#2D2D30" CornerRadius="4" Padding="6" BorderBrush="#555" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Редактировать" Foreground="White" FontWeight="Bold"/>
+                            <TextBlock Text="Ctrl + E" Foreground="#AAA" FontSize="11"/>
+                        </StackPanel>
+                    </Border>
+                </Button.ToolTip>
+            </Button>
+
+            <!-- Сохранение -->
+            <Button Content="💾" Click="btnSaveAs_Click">
+                <Button.ToolTip>
+                    <Border Background="#2D2D30" CornerRadius="4" Padding="6" BorderBrush="#555" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Сохранить" Foreground="White" FontWeight="Bold"/>
+                            <TextBlock Text="Ctrl + S" Foreground="#AAA" FontSize="11"/>
+                        </StackPanel>
+                    </Border>
+                </Button.ToolTip>
+            </Button>
+
+            <!-- Копировать в буфер -->
+            <Button Content="📋" Click="btnCopy_Click">
+                <Button.ToolTip>
+                    <Border Background="#2D2D30" CornerRadius="4" Padding="6" BorderBrush="#555" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Копировать в буфер" Foreground="White" FontWeight="Bold"/>
+                            <TextBlock Text="Ctrl + C" Foreground="#AAA" FontSize="11"/>
+                        </StackPanel>
+                    </Border>
+                </Button.ToolTip>
+            </Button>
+
+            <!-- История -->
+            <Button Content="🕓" Click="History_Click">
+                <Button.ToolTip>
+                    <Border Background="#2D2D30" CornerRadius="4" Padding="6" BorderBrush="#555" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="История скриншотов" Foreground="White" FontWeight="Bold"/>
+                            <TextBlock Text="Ctrl + H" Foreground="#AAA" FontSize="11"/>
+                        </StackPanel>
+                    </Border>
+                </Button.ToolTip>
+            </Button>
+
+            <!-- Настройки -->
+            <Button Content="⚙️" Click="Settings_Click">
+                <Button.ToolTip>
+                    <Border Background="#2D2D30" CornerRadius="4" Padding="6" BorderBrush="#555" BorderThickness="1">
+                        <StackPanel>
+                            <TextBlock Text="Настройки" Foreground="White" FontWeight="Bold"/>
+                            <TextBlock Text="Ctrl + ," Foreground="#AAA" FontSize="11"/>
+                        </StackPanel>
+                    </Border>
+                </Button.ToolTip>
+            </Button>
+        </StackPanel>
+
+        <!-- 🔸 Зона предпросмотра -->
+        <Grid Background="#1E1E1E">
+            <Border BorderBrush="#3A3A3D" BorderThickness="1" CornerRadius="6" Margin="10">
+                <Image x:Name="imgPreview" Stretch="Uniform" />
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>
